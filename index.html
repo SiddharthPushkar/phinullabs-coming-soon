@@ -37,6 +37,129 @@
     .talk:hover { background: var(--theme-primary-hover); }
     .talk:active { background: var(--theme-primary-pressed); }
 
+    html:has(.letter[open]) { overflow: hidden; }
+    .letter {
+      width: min(576px, 100% - 32px);
+      max-width: none;
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 0;
+      border-radius: 24px;
+      background: var(--theme-bg);
+      color: var(--theme-text);
+      box-shadow: 0 24px 80px rgb(30 26 23 / 24%);
+    }
+    .letter::backdrop { background: rgb(30 26 23 / 42%); backdrop-filter: blur(6px); }
+    .contact-card { padding: clamp(24px, 6vw, 44px); }
+    .letter button[type="button"] {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 1px solid var(--warm-stone-300);
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color .2s;
+    }
+    .letter button.contact-close { position: absolute; top: 12px; right: 12px; border-color: transparent; width: 44px; height: 44px; }
+    .letter button[type="button"]:hover { background: rgb(104 96 88 / 10%); }
+    .contact-heading { display: flex; align-items: center; gap: 32px; margin: 6px 0 32px; }
+    .postmark { display: flex; align-items: center; color: var(--theme-primary); transform: scale(.85); transform-origin: left center; }
+    .village-stamp {
+      width: 90px;
+      height: 72px;
+      border: 7px solid var(--warm-apricot-300);
+      background: #161616 url("assets/village/rest.webp") 50% 99% / 390% auto no-repeat padding-box;
+      mask: linear-gradient(black 0 0) center / calc(100% - 5px) calc(100% - 5px) no-repeat,
+            radial-gradient(circle, transparent 1.6px, black 2px) -4.5px -4.5px / 9px 9px;
+      transform: rotate(-9deg);
+    }
+    .postmark svg { position: relative; margin-left: -6px; transform: rotate(6deg); }
+    .letter h2 {
+      margin: 0; white-space: nowrap;
+      font: 400 clamp(54px, 10vw, 76px)/.98 var(--warm-font-display);
+      letter-spacing: -.035em;
+    }
+    .letter h2 span { color: var(--theme-primary); }
+    .contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+    .contact-form label { display: grid; gap: 8px; font-size: 16px; font-weight: 500; min-width: 0; }
+    .contact-form :is(input, textarea) {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      background: rgb(255 255 255 / 38%);
+      border: 1px solid var(--warm-stone-300);
+      border-radius: 12px;
+      font: 400 16px/1.4 var(--warm-font-ui);
+      color: inherit;
+    }
+    .contact-form :is(input, textarea)::placeholder { color: var(--theme-text-muted); opacity: .88; }
+    .contact-form :is(input, textarea):focus { outline: 2px solid var(--theme-focus); outline-offset: -1px; }
+    .contact-form textarea { resize: vertical; min-height: 108px; }
+    .project-details, .contact-actions { grid-column: 1 / -1; }
+    .contact-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+    .contact-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--warm-radius-pill);
+      background: var(--theme-primary);
+      color: var(--theme-on-primary);
+      transition: background-color .2s;
+      gap: 12px;
+      min-height: 48px;
+      padding-inline: 22px;
+      border: 0;
+      font: 500 16px/1.3 var(--warm-font-ui);
+      cursor: pointer;
+    }
+    .contact-email { font-size: 14px; text-underline-offset: 3px; }
+    .copy-address { position: relative; display: flex; align-items: center; gap: 2px; }
+    .copy-address button[type="button"] { width: 40px; height: 40px; border: 0; }
+    .copy-address svg { width: 17px; height: 17px; }
+    .copy-address [role="status"]:not(:empty) {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--theme-text);
+      color: var(--theme-bg);
+      font: 500 14px/1.3 var(--warm-font-ui);
+      white-space: nowrap;
+    }
+    @media (max-width: 555px) {
+      .contact-card { padding: 32px 22px 16px; }
+      .contact-heading { gap: 14px; margin: 4px 0 24px; }
+      .postmark { transform: scale(.65); width: 74px; flex-shrink: 0; }
+      .postmark > * { flex-shrink: 0; }
+      .contact-form { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .contact-form textarea { height: 112px; }
+      .contact-actions { justify-content: center; gap: 8px; }
+      .contact-submit { width: 100%; }
+    }
+    @media (max-width: 370px) {
+      .postmark svg { display: none; }
+      .contact-heading { gap: 10px; }
+      .letter h2 { font-size: 46px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .letter[open] { animation: contact-in .24s ease-out; }
+      @keyframes contact-in { from { opacity: 0; transform: translateY(12px); } }
+    }
+    .contact-submit:hover { background: var(--theme-primary-hover); }
+    .contact-submit:active { background: var(--theme-primary-pressed); }
+    .contact-submit[aria-disabled="true"] { background: var(--theme-text-muted); cursor: progress; }
+    .contact-trap { position: absolute; left: -9999px; }
+    .contact-error { grid-column: 1 / -1; margin: 0; color: var(--theme-primary-hover); font-size: 16px; line-height: 1.4; }
+    .contact-error:empty { display: none; }
+    .contact-done p { margin: 0 0 24px; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+    .contact-done p:focus { outline: none; }
+    .letter [hidden] { display: none; }
+
     .copy { text-align: center; padding: 9.1vh var(--edge) 0; }
     .headline { margin: clamp(4px, 1.4vh, 20px) 0 0; }
     .headline .line { display: block; white-space: nowrap; }
@@ -178,6 +301,167 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
       
     </div>
   </main>
+
+  <dialog class="letter" id="contact" aria-labelledby="contact-title">
+    <div class="contact-card">
+      <button class="contact-close" type="button" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l12 12M16 4L4 16"></path>
+        </svg>
+      </button>
+      <div class="contact-heading" style="display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;">
+        <div class="postmark" aria-hidden="true">
+          <div class="village-stamp"></div>
+          <svg width="72" height="32" viewBox="0 0 72 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M2 7q8 -6 17 0t17 0t17 0t17 0M2 16q8 -6 17 0t17 0t17 0t17 0M2 25q8 -6 17 0t17 0t17 0t17 0"></path>
+          </svg>
+        </div><h2 id="contact-title">Let’s talk<span>.</span></h2>
+        
+      </div>
+      <form class="contact-form">
+        <label>
+          Your name
+          <input name="name" autocomplete="name" placeholder="Full name" required="" maxlength="100" pattern=".*\S.*" autofocus="">
+        </label>
+        <label>
+          Email address
+          <input type="email" name="email" autocomplete="email" placeholder="you@company.com" required="" maxlength="254">
+        </label>
+        <label class="project-details">
+          What are you working on?
+          <textarea name="project" rows="5" placeholder="Tell us about your project and where you could use a hand." required="" maxlength="1200"></textarea>
+        </label>
+        <label class="contact-trap" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="contact-error" role="alert"></p>
+        <div class="contact-actions">
+          <button class="contact-submit" type="submit">
+            <span>Send message</span>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 14.5l11 -11m-9 0h9v9"></path>
+            </svg>
+          </button>
+          <div class="copy-address">
+            <a class="contact-email" href="mailto:phinullabs@gmail.com"><span>phinullabs@gmail.com</span></a>
+            <button type="button" aria-label="Copy email address" title="Copy email address">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="7" y="7" width="11" height="11" rx="2.5"></rect>
+                <path d="M13 5v-.5A2.5 2.5 0 0 0 10.5 2h-6A2.5 2.5 0 0 0 2 4.5v6A2.5 2.5 0 0 0 4.5 13H5"></path>
+              </svg>
+            </button>
+            <span role="status"></span>
+          </div>
+        </div>
+      </form>
+      <div class="contact-done" hidden>
+        <p tabindex="-1"></p>
+        <button class="contact-submit" type="submit">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // "Let's talk" opens the form; Web3Forms emails each message to the Phinullabs inbox.
+    (() => {
+      // Public by design: this key can only send mail to the inbox it was made for.
+      const ACCESS_KEY = '1a20afab-a2c6-4959-9d57-6d6286477d31';
+      const dialog = document.getElementById('contact');
+      const trigger = document.querySelector('.site-header .talk');
+      const form = dialog.querySelector('.contact-form');
+      const done = dialog.querySelector('.contact-done');
+      const error = dialog.querySelector('.contact-error');
+      const submit = form.querySelector('.contact-submit');
+      const label = submit.querySelector('span');
+      const address = dialog.querySelector('.contact-email span');
+      const status = dialog.querySelector('.copy-address [role="status"]');
+      const { name, email, project, website } = form.elements;
+      let sending = false;
+      let thanked = false; // The thank-you has been seen, so the next open starts a new message.
+      let feedbackTimer;
+
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (thanked) { done.hidden = true; form.hidden = false; }
+        thanked = !done.hidden;
+        dialog.showModal();
+      });
+      dialog.querySelector('.contact-close').addEventListener('click', () => dialog.close());
+      done.querySelector('button').addEventListener('click', () => dialog.close());
+      // Close on a click outside, but not when a text selection is dragged out.
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (event) => { pressedOutside = event.target === dialog; });
+      dialog.addEventListener('click', (event) => { if (pressedOutside && event.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', () => {
+        clearTimeout(feedbackTimer);
+        status.textContent = '';
+      });
+
+      const setSending = (on) => {
+        sending = on;
+        submit.setAttribute('aria-disabled', String(on));
+        label.textContent = on ? 'Sending…' : 'Send message';
+      };
+      const finish = () => {
+        done.querySelector('p').textContent = `Thanks, ${name.value.trim()}. Your message is on its way, and we’ll reply to ${email.value.trim()}.`;
+        form.reset();
+        form.hidden = true;
+        done.hidden = false;
+        thanked = dialog.open;
+        if (dialog.open) done.querySelector('p').focus();
+      };
+
+      project.addEventListener('input', () => project.setCustomValidity(''));
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (sending) return;
+        if (!project.value.trim()) {
+          project.setCustomValidity('Tell us a little about your project.');
+          project.reportValidity();
+          return;
+        }
+        error.textContent = '';
+        if (website.value) { finish(); return; } // Only bots fill the hidden field.
+        setSending(true);
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), 20000);
+        try {
+          const response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: ACCESS_KEY,
+              subject: `Project inquiry from ${name.value.trim()}`,
+              from_name: 'Phinullabs website',
+              name: name.value.trim(),
+              email: email.value.trim(),
+              message: project.value.trim(),
+            }),
+            signal: abort.signal,
+          });
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error('Not sent');
+          finish();
+        } catch {
+          error.textContent = 'Your message didn’t send. Please try again, or email us at the address below.';
+        } finally {
+          clearTimeout(timer);
+          setSending(false);
+        }
+      });
+
+      dialog.querySelector('.copy-address button').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(address.textContent);
+          status.textContent = 'Copied!';
+        } catch {
+          window.getSelection().selectAllChildren(address);
+          status.textContent = 'Address selected. Copy to use it.';
+        }
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+      });
+    })();
+  </script>
 
   <script>
     // Hovering or focusing a service (or its house) lights the house; a click keeps it lit.
