@@ -116,23 +116,8 @@
       font: 500 16px/1.3 var(--warm-font-ui);
       cursor: pointer;
     }
-    .contact-email { font-size: 14px; text-underline-offset: 3px; }
-    .copy-address { position: relative; display: flex; align-items: center; gap: 2px; }
-    .copy-address button[type="button"] { width: 40px; height: 40px; border: 0; }
-    .copy-address svg { width: 17px; height: 17px; }
-    .copy-address [role="status"]:not(:empty) {
-      position: absolute;
-      bottom: calc(100% + 6px);
-      right: 0;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--theme-text);
-      color: var(--theme-bg);
-      font: 500 14px/1.3 var(--warm-font-ui);
-      white-space: nowrap;
-    }
     @media (max-width: 555px) {
-      .contact-card { padding: 32px 22px 16px; }
+      .contact-card { padding: 32px 22px 24px; }
       .contact-heading { gap: 14px; margin: 4px 0 24px; }
       .postmark { transform: scale(.65); width: 74px; flex-shrink: 0; }
       .postmark > * { flex-shrink: 0; }
@@ -340,16 +325,6 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
               <path d="M3.5 14.5l11 -11m-9 0h9v9"></path>
             </svg>
           </button>
-          <div class="copy-address">
-            <a class="contact-email" href="mailto:phinullabs@gmail.com"><span>phinullabs@gmail.com</span></a>
-            <button type="button" aria-label="Copy email address" title="Copy email address">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="7" y="7" width="11" height="11" rx="2.5"></rect>
-                <path d="M13 5v-.5A2.5 2.5 0 0 0 10.5 2h-6A2.5 2.5 0 0 0 2 4.5v6A2.5 2.5 0 0 0 4.5 13H5"></path>
-              </svg>
-            </button>
-            <span role="status"></span>
-          </div>
         </div>
       </form>
       <div class="contact-done" hidden>
@@ -371,12 +346,9 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
       const error = dialog.querySelector('.contact-error');
       const submit = form.querySelector('.contact-submit');
       const label = submit.querySelector('span');
-      const address = dialog.querySelector('.contact-email span');
-      const status = dialog.querySelector('.copy-address [role="status"]');
       const { name, email, project, website } = form.elements;
       let sending = false;
       let thanked = false; // The thank-you has been seen, so the next open starts a new message.
-      let feedbackTimer;
 
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.addEventListener('click', (event) => {
@@ -391,10 +363,6 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
       let pressedOutside = false;
       dialog.addEventListener('pointerdown', (event) => { pressedOutside = event.target === dialog; });
       dialog.addEventListener('click', (event) => { if (pressedOutside && event.target === dialog) dialog.close(); });
-      dialog.addEventListener('close', () => {
-        clearTimeout(feedbackTimer);
-        status.textContent = '';
-      });
 
       const setSending = (on) => {
         sending = on;
@@ -442,23 +410,11 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
           if (!response.ok || !result.success) throw new Error('Not sent');
           finish();
         } catch {
-          error.textContent = 'Your message didn’t send. Please try again, or email us at the address below.';
+          error.textContent = 'Your message didn’t send. Please try again, or email phinullabs@gmail.com.';
         } finally {
           clearTimeout(timer);
           setSending(false);
         }
-      });
-
-      dialog.querySelector('.copy-address button').addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(address.textContent);
-          status.textContent = 'Copied!';
-        } catch {
-          window.getSelection().selectAllChildren(address);
-          status.textContent = 'Address selected. Copy to use it.';
-        }
-        clearTimeout(feedbackTimer);
-        feedbackTimer = setTimeout(() => { status.textContent = ''; }, 2500);
       });
     })();
   </script>
