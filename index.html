@@ -145,6 +145,18 @@
     .contact-done p:focus { outline: none; }
     .letter [hidden] { display: none; }
 
+    .cookies { position: fixed; left: var(--edge); bottom: 20px; z-index: 1; }
+    .cookies [hidden] { display: none; }
+    .cookie-ask { width: min(360px, 100vw - 2 * var(--edge)); padding: 20px; border: 1px solid var(--warm-stone-300); border-radius: 20px; background: var(--theme-bg); box-shadow: 0 12px 40px rgb(30 26 23 / 18%); }
+    .cookie-ask p { margin: 0 0 16px; font-size: 16px; line-height: 1.45; }
+    .cookie-ask p a { text-underline-offset: 3px; }
+    .cookie-choices { display: flex; gap: 10px; }
+    .cookies button { border: 1px solid var(--theme-text); border-radius: var(--warm-radius-pill); background: transparent; color: inherit; font: 500 16px/1.3 var(--warm-font-ui); cursor: pointer; transition: background-color .2s, color .2s; }
+    .cookie-choices button { flex: 1; min-height: 44px; }
+    .cookie-choices button:hover { background: var(--theme-text); color: var(--theme-bg); }
+    .cookies .cookie-change { min-height: 32px; padding: 0 12px; border-color: var(--warm-stone-300); background: var(--theme-bg); color: var(--theme-text-muted); font-size: 14px; }
+    .cookies .cookie-change:hover { color: var(--theme-text); }
+
     .copy { text-align: center; padding: 9.1vh var(--edge) 0; }
     .headline { margin: clamp(4px, 1.4vh, 20px) 0 0; }
     .headline .line { display: block; white-space: nowrap; }
@@ -334,6 +346,67 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
     </div>
   </dialog>
 
+  <section class="cookies" aria-label="Cookies">
+    <div class="cookie-ask" hidden>
+      <p>Can we use Google Analytics cookies to see how people use this site? <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
+      <div class="cookie-choices">
+        <button type="button" data-choice="no">Decline</button>
+        <button type="button" data-choice="yes">Accept</button>
+      </div>
+    </div>
+    <button class="cookie-change" type="button" hidden>Cookies</button>
+  </section>
+
+  <script>
+    // Google Analytics loads only after a visitor accepts, and never gets ad or personal data.
+    (() => {
+      const ID = 'G-HCTBFWH7KC';
+      const KEY = 'analytics-cookies';
+      const ask = document.querySelector('.cookie-ask');
+      const change = document.querySelector('.cookie-change');
+      let choice = null;
+      try { choice = localStorage.getItem(KEY); } catch {}
+
+      const start = () => {
+        window['ga-disable-' + ID] = false;
+        if (window.gtag) return;
+        window.dataLayer = [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        gtag('js', new Date());
+        gtag('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+        document.head.append(tag);
+      };
+      const stop = () => {
+        window['ga-disable-' + ID] = true;
+        for (const cookie of document.cookie.split('; ')) {
+          const name = cookie.split('=')[0];
+          if (!/^_ga/.test(name)) continue;
+          for (const domain of ['', '; domain=' + location.hostname, '; domain=.' + location.hostname]) {
+            document.cookie = name + '=; max-age=0; path=/' + domain;
+          }
+        }
+      };
+      const show = (asking) => { ask.hidden = !asking; change.hidden = asking; };
+
+      if (choice === 'yes') start();
+      show(choice !== 'yes' && choice !== 'no');
+
+      change.addEventListener('click', () => { show(true); ask.querySelector('button').focus(); });
+      ask.addEventListener('click', (event) => {
+        const picked = event.target.closest('[data-choice]')?.dataset.choice;
+        if (!picked) return;
+        try { localStorage.setItem(KEY, picked); } catch {}
+        if (picked === 'yes') start(); else stop();
+        show(false);
+        change.focus();
+      });
+    })();
+  </script>
+
   <script>
     // "Let's talk" opens the form; Web3Forms emails each message to the Phinullabs inbox.
     (() => {
@@ -408,6 +481,7 @@ a:where([data-look="d-pskaeca1"], [data-look="d-pskaeca1"] *):not(#_#_) { color:
           });
           const result = await response.json();
           if (!response.ok || !result.success) throw new Error('Not sent');
+          window.gtag?.('event', 'generate_lead'); // Counts the inquiry; none of its details are sent.
           finish();
         } catch {
           error.textContent = 'Your message didn’t send. Please try again, or email phinullabs@gmail.com.';
